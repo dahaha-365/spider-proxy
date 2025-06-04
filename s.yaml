@@ -1,0 +1,78 @@
+# ------------------------------------
+#   官方手册: https://manual.serverless-devs.com/user-guide/aliyun/#fc3
+#   常见小贴士: https://manual.serverless-devs.com/user-guide/tips/
+#   有问题快来钉钉群问一下吧：33947367
+# ------------------------------------
+edition: 3.0.0
+name: spider-proxy-app
+access: default
+
+vars: # 全局变量
+  region: "cn-hangzhou"
+  functionName: "spider-proxy"
+  runtime: "nodejs20"
+  timeout: 60
+  memorySize: 1024
+  diskSize: 512
+  cpu: 1
+  code: ./code
+  handler: index.handler
+  triggers:
+    - triggerName: httpTrigger
+      triggerType: http
+      qualifier: LATEST
+      triggerConfig:
+          authType: anonymous
+          disableURLInternet: false
+          methods:
+              - GET
+              - POST
+
+resources:
+  spiderProxyHangzhou:
+    component: fc3
+    props: &default
+      region: "cn-hangzhou"
+      functionName: ${vars.functionName}
+      runtime: ${vars.runtime}
+      timeout: ${vars.timeout}
+      memorySize: ${vars.memorySize}
+      internetAccess: true
+      customDns:
+        nameServers:
+          - 119.29.29.29
+          - 223.5.5.5
+#      diskSize: ${vars.diskSize}
+#      cpu: ${vars.cpu}
+      code: ${vars.code}
+      handler: ${vars.handler}
+      triggers:
+        - triggerName: httpTrigger # 触发器名称
+          triggerType: http # 触发器类型
+          qualifier: LATEST # 触发服务的版本
+          triggerConfig:
+            authType: anonymous # 鉴权类型，可选值：anonymous、function
+            disableURLInternet: false # 是否禁用公网访问 URL
+            methods: # HTTP 触发器支持的访问方法，可选值：GET、POST、PUT、DELETE、HEAD
+              - GET
+              - POST
+  spiderProxyBeijing:
+    component: fc3
+    props:
+      <<: *default
+      region: "cn-beijing"
+  spiderProxyShanghai:
+    component: fc3
+    props:
+      <<: *default
+      region: "cn-shanghai"
+  spiderProxyZhangjiakou:
+    component: fc3
+    props:
+      <<: *default
+      region: "cn-zhangjiakou"
+  spiderProxyShenzhen:
+    component: fc3
+    props:
+      <<: *default
+      region: "cn-shenzhen"
