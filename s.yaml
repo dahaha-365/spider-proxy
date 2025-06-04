@@ -1,8 +1,3 @@
-# ------------------------------------
-#   官方手册: https://manual.serverless-devs.com/user-guide/aliyun/#fc3
-#   常见小贴士: https://manual.serverless-devs.com/user-guide/tips/
-#   有问题快来钉钉群问一下吧：33947367
-# ------------------------------------
 edition: 3.0.0
 name: spider-proxy-app
 access: default
