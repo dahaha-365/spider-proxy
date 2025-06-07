@@ -1,6 +1,6 @@
 edition: 3.0.0
 name: spider-proxy-app
-access: default
+access: ${env('access', 'default')}
 
 vars: # 全局变量
   region: "cn-hangzhou"
