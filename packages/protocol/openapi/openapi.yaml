@@ -1,0 +1,359 @@
+openapi: 3.1.0
+
+info:
+  title: Spider Proxy Protocol
+  version: 1.0.0
+  license:
+    name: GPL-3.0-only
+    url: https://www.gnu.org/licenses/gpl-3.0.html
+  description: |
+    Multi-region serverless HTTP proxy protocol (Protocol V1).
+
+    Successful proxy responses are passed through transparently: the gateway
+    returns the target website's HTTP status code, filtered headers and body
+    bytes. Gateway-level failures are returned as a JSON error envelope with
+    the X-SP-Error-Code header set. SDKs MUST use X-SP-Error-Code (not the
+    HTTP status code alone) to distinguish gateway errors from target
+    responses, because a target may itself return 4xx/5xx status codes.
+
+servers:
+  - url: https://{endpoint}
+    variables:
+      endpoint:
+        default: example.execute-api.us-east-1.amazonaws.com
+
+security:
+  - SpiderProxyHmac: []
+
+paths:
+  /v1/proxy:
+    post:
+      operationId: proxyRequest
+      summary: Execute an HTTP proxy request
+      parameters:
+        - $ref: '#/components/parameters/VersionHeader'
+        - $ref: '#/components/parameters/KeyId'
+        - $ref: '#/components/parameters/Timestamp'
+        - $ref: '#/components/parameters/Nonce'
+        - $ref: '#/components/parameters/ContentHash'
+        - $ref: '#/components/parameters/Signature'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProxyRequest'
+      responses:
+        '200':
+          description: Target returned HTTP 200 (example only; any target status is valid).
+          headers:
+            X-SP-Request-Id:
+              schema:
+                type: string
+            X-SP-Gateway-Version:
+              schema:
+                type: string
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '410':
+          $ref: '#/components/responses/LegacyDisabled'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
+        default:
+          description: |
+            Transparent proxy success with any HTTP status code returned by the
+            target website (for example 201, 204, 301, 404, 429, 503).
+            Presence of X-SP-Error-Code marks a gateway error instead.
+          headers:
+            X-SP-Request-Id:
+              schema:
+                type: string
+            X-SP-Gateway-Version:
+              schema:
+                type: string
+            X-SP-Error-Code:
+              description: Only present on gateway errors.
+              schema:
+                type: string
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+
+  /health:
+    get:
+      security: []
+      operationId: health
+      summary: Gateway health check
+      responses:
+        '200':
+          description: Gateway health
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    const: ok
+                  version:
+                    type: string
+                required: [status, version]
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /v1/capabilities:
+    get:
+      security: []
+      operationId: capabilities
+      summary: Supported protocol capabilities
+      responses:
+        '200':
+          description: Supported protocol capabilities
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  protocolVersion:
+                    type: string
+                  maxRequestBytes:
+                    type: integer
+                  maxResponseBytes:
+                    type: integer
+                  supportedMethods:
+                    type: array
+                    items:
+                      type: string
+                  legacyEnabled:
+                    type: boolean
+                required:
+                  - protocolVersion
+                  - maxRequestBytes
+                  - maxResponseBytes
+                  - supportedMethods
+                  - legacyEnabled
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+components:
+  securitySchemes:
+    SpiderProxyHmac:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: SP-HMAC-SHA256 signature carried in X-SP-Signature.
+
+  parameters:
+    VersionHeader:
+      name: X-SP-Version
+      in: header
+      required: true
+      schema:
+        type: string
+        const: '1'
+    KeyId:
+      name: X-SP-Key-Id
+      in: header
+      required: true
+      schema:
+        type: string
+    Timestamp:
+      name: X-SP-Timestamp
+      in: header
+      required: true
+      schema:
+        type: integer
+    Nonce:
+      name: X-SP-Nonce
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 32
+        maxLength: 128
+    ContentHash:
+      name: X-SP-Content-SHA256
+      in: header
+      required: true
+      schema:
+        type: string
+        pattern: '^[a-f0-9]{64}$'
+    Signature:
+      name: X-SP-Signature
+      in: header
+      required: true
+      schema:
+        type: string
+
+  schemas:
+    ProxyRequest:
+      type: object
+      additionalProperties: false
+      required: [url, method, headers, body, options]
+      properties:
+        url:
+          type: string
+          format: uri
+          maxLength: 8192
+        method:
+          type: string
+          enum: [GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS]
+        headers:
+          type: object
+          additionalProperties:
+            type: string
+        body:
+          oneOf:
+            - type: 'null'
+            - type: object
+              additionalProperties: false
+              required: [encoding, data]
+              properties:
+                encoding:
+                  const: base64
+                data:
+                  type: string
+                  contentEncoding: base64
+        options:
+          type: object
+          additionalProperties: false
+          required:
+            - timeoutMs
+            - followRedirects
+            - maxRedirects
+            - maxResponseBytes
+          properties:
+            timeoutMs:
+              type: integer
+              minimum: 1000
+              maximum: 24000
+            followRedirects:
+              type: boolean
+            maxRedirects:
+              type: integer
+              minimum: 0
+              maximum: 5
+            maxResponseBytes:
+              type: integer
+              minimum: 1
+              maximum: 4194304
+
+    ProxyError:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message, requestId, retryable]
+          properties:
+            code:
+              type: string
+              enum:
+                - AUTH_FAILED
+                - AUTH_TIMESTAMP_EXPIRED
+                - INVALID_REQUEST
+                - INVALID_URL
+                - SSRF_BLOCKED
+                - UNSUPPORTED_METHOD
+                - REQUEST_TOO_LARGE
+                - RESPONSE_TOO_LARGE
+                - TARGET_DNS_FAILED
+                - TARGET_CONNECT_FAILED
+                - TARGET_TLS_FAILED
+                - TARGET_TIMEOUT
+                - TARGET_REDIRECT_BLOCKED
+                - TARGET_RESPONSE_ERROR
+                - RATE_LIMITED
+                - GATEWAY_INTERNAL_ERROR
+                - LEGACY_DISABLED
+            message:
+              type: string
+            requestId:
+              type: string
+            retryable:
+              type: boolean
+
+  responses:
+    BadRequest:
+      description: Invalid request (INVALID_REQUEST or INVALID_URL)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProxyError'
+    Unauthorized:
+      description: Authentication failed (AUTH_FAILED or AUTH_TIMESTAMP_EXPIRED)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProxyError'
+    Forbidden:
+      description: Security policy denied request (SSRF_BLOCKED)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProxyError'
+    MethodNotAllowed:
+      description: Unsupported method (UNSUPPORTED_METHOD)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProxyError'
+    LegacyDisabled:
+      description: Legacy protocol disabled (LEGACY_DISABLED)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProxyError'
+    PayloadTooLarge:
+      description: Request exceeds configured limit (REQUEST_TOO_LARGE)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProxyError'
+    RateLimited:
+      description: Gateway rate limit reached (RATE_LIMITED)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProxyError'
+    InternalError:
+      description: Gateway internal error (GATEWAY_INTERNAL_ERROR)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProxyError'
+    BadGateway:
+      description: Target connection, DNS, TLS, redirect or size error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProxyError'
+    GatewayTimeout:
+      description: Target request timed out (TARGET_TIMEOUT)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ProxyError'

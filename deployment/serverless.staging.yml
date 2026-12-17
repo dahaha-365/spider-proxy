@@ -1,0 +1,7 @@
+custom:
+  environmentConfig:
+    environmentName: staging
+    legacyEnabled: true
+    logLevel: info
+    corsOrigins: []
+    logRetentionDays: 14

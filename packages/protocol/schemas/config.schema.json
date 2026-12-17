@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spider-proxy.dev/schemas/config.schema.json",
+  "title": "SpiderProxyConfig",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "auth"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "client": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeoutMs": {
+          "type": "integer",
+          "default": 25000,
+          "minimum": 100
+        },
+        "maxRetries": {
+          "type": "integer",
+          "default": 2,
+          "minimum": 0
+        },
+        "strict": {
+          "type": "boolean",
+          "default": true
+        },
+        "strategy": {
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "round_robin",
+            "random",
+            "weighted_random",
+            "lowest_latency",
+            "highest_success_rate"
+          ]
+        },
+        "concurrency": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "maxGlobal": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1
+            },
+            "maxPerNode": {
+              "type": "integer",
+              "default": 5,
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "auth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "keyId"
+      ],
+      "properties": {
+        "keyId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "secretEnv": {
+          "type": "string",
+          "default": "SPIDER_PROXY_SECRET"
+        },
+        "secret": {
+          "type": "string"
+        }
+      }
+    },
+    "nodesFile": {
+      "type": "string"
+    },
+    "policiesFile": {
+      "type": "string"
+    },
+    "scheduler": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "minSamples": {
+          "type": "integer",
+          "default": 5,
+          "minimum": 1
+        },
+        "sampleWindow": {
+          "type": "integer",
+          "default": 100,
+          "minimum": 1
+        },
+        "failureThreshold": {
+          "type": "number",
+          "default": 0.5,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "cooldownMs": {
+          "type": "integer",
+          "default": 30000,
+          "minimum": 0
+        },
+        "recoverySuccesses": {
+          "type": "integer",
+          "default": 3,
+          "minimum": 1
+        },
+        "targetLatencyMs": {
+          "type": "number",
+          "default": 1000,
+          "exclusiveMinimum": 0
+        },
+        "latencyAlpha": {
+          "type": "number",
+          "default": 0.2,
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "betaAlpha": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0
+        },
+        "betaBeta": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0
+        },
+        "openAfterConsecutiveFailures": {
+          "type": "integer",
+          "default": 3,
+          "minimum": 1
+        }
+      }
+    },
+    "health": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "activeProbe": {
+          "type": "boolean",
+          "default": false
+        },
+        "passiveTracking": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "retry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "retryableMethods": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "GET",
+            "HEAD",
+            "OPTIONS"
+          ]
+        },
+        "retryableStatuses": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "default": [
+            408,
+            425,
+            429,
+            500,
+            502,
+            503,
+            504
+          ]
+        },
+        "maxAttempts": {
+          "type": "integer",
+          "default": 3,
+          "minimum": 1
+        },
+        "backoffBaseMs": {
+          "type": "integer",
+          "default": 200,
+          "minimum": 0
+        },
+        "backoffMaxMs": {
+          "type": "integer",
+          "default": 3000,
+          "minimum": 0
+        },
+        "jitter": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "logging": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "type": "string",
+          "default": "INFO"
+        },
+        "requestMetrics": {
+          "type": "boolean",
+          "default": true
+        },
+        "sensitiveHeaders": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  }
+}

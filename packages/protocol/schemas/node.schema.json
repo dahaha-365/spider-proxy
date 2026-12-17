@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spider-proxy.dev/schemas/node.schema.json",
+  "title": "NodesConfig",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "nodes"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "endpoint"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "region": {
+            "type": "string"
+          },
+          "endpoint": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https?://"
+          },
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          },
+          "weight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000,
+            "default": 100
+          }
+        }
+      }
+    }
+  }
+}

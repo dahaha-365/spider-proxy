@@ -1,0 +1,42 @@
+{
+  "asOf": "2026-12-17",
+  "policy": "Each SDK declares and tests the oldest language release that still receives upstream support on the asOf date. Update this file and the SDK manifests when upstream support windows move.",
+  "languages": {
+    "python": {
+      "minimum": "3.11",
+      "upstreamEol": "2027-10-31",
+      "lifecycle": "CPython bugfix/security releases; 3.10 EOL 2026-10-01",
+      "verified": "requires-python >=3.11"
+    },
+    "node": {
+      "minimum": "22",
+      "upstreamEol": "2027-04-30",
+      "lifecycle": "Node.js LTS lines; Node 20 EOL 2026-04-30, Node 22 maintenance until 2027-04-30",
+      "verified": "packages/sdk-js engines.node >=22; CI Node 22 and 24"
+    },
+    "bun": {
+      "minimum": "1.1.0",
+      "upstreamEol": null,
+      "lifecycle": "Bun 1.x is the active major line; 1.0.x folds multiple Set-Cookie values into one comma-joined value, which breaks Protocol V1 cookie semantics, so the SDK minimum is 1.1.0 (first 1.x preserving multiple Set-Cookie). Verified with 1.1.0 and 1.4.x.",
+      "verified": "packages/sdk-js engines.bun >=1.1.0; CI Bun 1.1.0 and latest"
+    },
+    "php": {
+      "minimum": "8.2",
+      "upstreamEol": "2026-12-31",
+      "lifecycle": "PHP active/security branches; 8.1 EOL 2025-12-31, 8.2 security-supported through 2026-12-31. Minimum becomes 8.3 on 2027-01-01.",
+      "verified": "composer require php ^8.2; CI PHP 8.2 and 8.3"
+    },
+    "go": {
+      "minimum": "1.26",
+      "upstreamEol": null,
+      "lifecycle": "Go supports the current two releases; 1.25 EOL 2026-08-19, supported lines are 1.26 and 1.27 (1.26 EOL when 1.28 ships).",
+      "verified": "packages/sdk-go go.mod go 1.26.0; CI Go 1.26.x and 1.27.x"
+    },
+    "rust": {
+      "minimum": "1.100",
+      "upstreamEol": null,
+      "lifecycle": "Rust supports only the latest stable release (6-week cycle); 1.99 EOL 2026-11-12, 1.100 is the current supported release (1.100 EOL when 1.101 ships).",
+      "verified": "packages/sdk-rust Cargo.toml rust-version = 1.100; CI Rust 1.100.0 and stable"
+    }
+  }
+}

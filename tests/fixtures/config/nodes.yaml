@@ -1,0 +1,10 @@
+version: 1
+nodes:
+  - id: test-a
+    region: us-east-1
+    endpoint: https://a.example.test
+  - id: test-b
+    region: us-west-2
+    endpoint: https://b.example.test
+    enabled: false
+    weight: 50

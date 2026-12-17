@@ -1,0 +1,51 @@
+name: Python SDK
+
+on:
+  push:
+    branches: [main, develop, next]
+    paths:
+      - "packages/sdk-python/**"
+      - "packages/protocol/**"
+      - "tests/contract/**/test-python.py"
+      - "tests/fixtures/**"
+      - "supported-versions.json"
+      - ".github/workflows/sdk-python.yml"
+  pull_request:
+    branches: [main, develop, next]
+    paths:
+      - "packages/sdk-python/**"
+      - "packages/protocol/**"
+      - "tests/contract/**/test-python.py"
+      - "tests/fixtures/**"
+      - "supported-versions.json"
+      - ".github/workflows/sdk-python.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Python 3.11 is the minimum supported release (3.10 EOL 2026-10-01).
+        python-version: ['3.11', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: ${{ matrix.python-version }}
+      - name: Install workspace
+        run: uv sync --all-packages --all-extras --python ${{ matrix.python-version }}
+      - name: Run SDK and contract tests on Python ${{ matrix.python-version }}
+        run: |
+          uv run --python ${{ matrix.python-version }} pytest \
+            packages/sdk-python/tests \
+            tests/contract/hmac/test-python.py \
+            tests/contract/scheduler/test-python.py \
+            tests/contract/retry/test-python.py \
+            tests/contract/errors/test-python.py \
+            tests/contract/config/test-python.py \
+            tests/contract/response/test-python.py

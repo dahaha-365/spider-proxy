@@ -1,0 +1,21 @@
+version: 1
+
+defaults:
+  strategy: auto
+  timeoutMs: 20000
+  maxRetries: 2
+  affinity: false
+
+policies:
+  - domain: example.com
+    match: suffix
+    strategy: highest_success_rate
+    affinity: true
+    preferredRegions:
+      - us-east-1
+      - us-west-2
+
+  - domain: api.example.org
+    match: exact
+    strategy: lowest_latency
+    affinity: false

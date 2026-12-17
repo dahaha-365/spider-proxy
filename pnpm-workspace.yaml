@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+  - packages/sdk-js
+allowBuilds:
+  esbuild: true
+
+onlyBuiltDependencies:
+  - esbuild

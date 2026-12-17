@@ -1,0 +1,66 @@
+name: Deploy Spider Proxy
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: Deployment stage
+        required: true
+        type: choice
+        options:
+          - staging
+          - prod
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.stage }}
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.21.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm deploy:validate
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Deploy Multi Region
+        run: pnpm deploy:regions -- --stage "$STAGE"
+        env:
+          STAGE: ${{ inputs.stage }}
+          SP_AUTH_KEY_ID: ${{ secrets.SP_AUTH_KEY_ID }}
+          SP_AUTH_SECRET: ${{ secrets.SP_AUTH_SECRET }}
+
+      - name: Collect Endpoints
+        run: pnpm deploy:collect -- --stage "$STAGE"
+        env:
+          STAGE: ${{ inputs.stage }}
+
+      - name: Smoke Test
+        run: pnpm deploy:smoke -- --stage "$STAGE"
+        env:
+          STAGE: ${{ inputs.stage }}
+          SP_AUTH_KEY_ID: ${{ secrets.SP_AUTH_KEY_ID }}
+          SP_AUTH_SECRET: ${{ secrets.SP_AUTH_SECRET }}
+
+      - name: Upload endpoints
+        uses: actions/upload-artifact@v4
+        with:
+          name: endpoints-${{ inputs.stage }}
+          path: deployment/endpoints.${{ inputs.stage }}.json
+          retention-days: 30

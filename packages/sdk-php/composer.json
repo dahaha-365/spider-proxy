@@ -1,0 +1,33 @@
+{
+    "name": "dahaha/spider-proxy",
+    "description": "PHP SDK for the Spider Proxy multi-region serverless HTTP proxy (Protocol V1): local node scheduling, health tracking, domain policies, retries and SP-HMAC-SHA256 signing.",
+    "type": "library",
+    "license": "GPL-3.0-only",
+    "require": {
+        "php": "^8.2",
+        "guzzlehttp/guzzle": "^7.9",
+        "psr/http-client": "^1.0",
+        "psr/http-message": "^2.0",
+        "psr/log": "^3.0",
+        "symfony/yaml": "^7.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "SpiderProxy\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "SpiderProxy\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

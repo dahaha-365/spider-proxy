@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "config": {
+    "retryableMethods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ],
+    "retryableStatuses": [
+      408,
+      425,
+      429,
+      500,
+      502,
+      503,
+      504
+    ],
+    "maxAttempts": 3,
+    "backoffBaseMs": 200,
+    "backoffMaxMs": 3000,
+    "jitter": true
+  },
+  "cases": [
+    {
+      "id": "retry-001",
+      "method": "GET",
+      "outcome": {
+        "kind": "gateway_error",
+        "code": "TARGET_CONNECT_FAILED"
+      },
+      "attempt": 1,
+      "maxAttempts": 3,
+      "idempotent": false,
+      "deadlineExceeded": false,
+      "expected": true
+    },
+    {
+      "id": "retry-002",
+      "method": "POST",
+      "outcome": {
+        "kind": "gateway_error",
+        "code": "TARGET_CONNECT_FAILED"
+      },
+      "attempt": 1,
+      "maxAttempts": 3,
+      "idempotent": false,
+      "deadlineExceeded": false,
+      "expected": false
+    },
+    {
+      "id": "retry-003",
+      "method": "POST",
+      "outcome": {
+        "kind": "gateway_error",
+        "code": "TARGET_CONNECT_FAILED"
+      },
+      "attempt": 1,
+      "maxAttempts": 3,
+      "idempotent": true,
+      "deadlineExceeded": false,
+      "expected": true
+    },
+    {
+      "id": "retry-004",
+      "method": "GET",
+      "outcome": {
+        "kind": "gateway_error",
+        "code": "AUTH_FAILED"
+      },
+      "attempt": 1,
+      "maxAttempts": 3,
+      "idempotent": false,
+      "deadlineExceeded": false,
+      "expected": false
+    },
+    {
+      "id": "retry-005",
+      "method": "GET",
+      "outcome": {
+        "kind": "gateway_error",
+        "code": "SSRF_BLOCKED"
+      },
+      "attempt": 1,
+      "maxAttempts": 3,
+      "idempotent": false,
+      "deadlineExceeded": false,
+      "expected": false
+    },
+    {
+      "id": "retry-006",
+      "method": "GET",
+      "outcome": {
+        "kind": "gateway_error",
+        "code": "RESPONSE_TOO_LARGE"
+      },
+      "attempt": 1,
+      "maxAttempts": 3,
+      "idempotent": false,
+      "deadlineExceeded": false,
+      "expected": false
+    },
+    {
+      "id": "retry-007",
+      "method": "GET",
+      "outcome": {
+        "kind": "target_status",
+        "status": 503
+      },
+      "attempt": 1,
+      "maxAttempts": 3,
+      "idempotent": false,
+      "deadlineExceeded": false,
+      "expected": true
+    },
+    {
+      "id": "retry-008",
+      "method": "GET",
+      "outcome": {
+        "kind": "target_status",
+        "status": 404
+      },
+      "attempt": 1,
+      "maxAttempts": 3,
+      "idempotent": false,
+      "deadlineExceeded": false,
+      "expected": false
+    },
+    {
+      "id": "retry-009",
+      "method": "POST",
+      "outcome": {
+        "kind": "target_status",
+        "status": 503
+      },
+      "attempt": 1,
+      "maxAttempts": 3,
+      "idempotent": false,
+      "deadlineExceeded": false,
+      "expected": false
+    },
+    {
+      "id": "retry-010",
+      "method": "GET",
+      "outcome": {
+        "kind": "gateway_error",
+        "code": "TARGET_TIMEOUT"
+      },
+      "attempt": 3,
+      "maxAttempts": 3,
+      "idempotent": false,
+      "deadlineExceeded": false,
+      "expected": false
+    },
+    {
+      "id": "retry-011",
+      "method": "GET",
+      "outcome": {
+        "kind": "gateway_error",
+        "code": "TARGET_TIMEOUT"
+      },
+      "attempt": 1,
+      "maxAttempts": 3,
+      "idempotent": false,
+      "deadlineExceeded": true,
+      "expected": false
+    },
+    {
+      "id": "retry-012",
+      "method": "GET",
+      "outcome": {
+        "kind": "gateway_error",
+        "code": "TARGET_TLS_FAILED"
+      },
+      "attempt": 1,
+      "maxAttempts": 3,
+      "idempotent": false,
+      "deadlineExceeded": false,
+      "expected": false
+    },
+    {
+      "id": "retry-013",
+      "method": "GET",
+      "outcome": {
+        "kind": "gateway_error",
+        "code": "RATE_LIMITED"
+      },
+      "attempt": 2,
+      "maxAttempts": 3,
+      "idempotent": false,
+      "deadlineExceeded": false,
+      "expected": true
+    },
+    {
+      "id": "retry-014",
+      "method": "POST",
+      "outcome": {
+        "kind": "target_status",
+        "status": 429
+      },
+      "attempt": 1,
+      "maxAttempts": 3,
+      "idempotent": true,
+      "deadlineExceeded": false,
+      "expected": true
+    },
+    {
+      "id": "retry-015",
+      "method": "OPTIONS",
+      "outcome": {
+        "kind": "target_status",
+        "status": 425
+      },
+      "attempt": 1,
+      "maxAttempts": 2,
+      "idempotent": false,
+      "deadlineExceeded": false,
+      "expected": true
+    },
+    {
+      "id": "retry-016",
+      "method": "GET",
+      "outcome": {
+        "kind": "success",
+        "status": 200
+      },
+      "attempt": 1,
+      "maxAttempts": 3,
+      "idempotent": false,
+      "deadlineExceeded": false,
+      "expected": false
+    }
+  ],
+  "backoffCases": [
+    {
+      "id": "backoff-001",
+      "attempt": 1,
+      "backoffBaseMs": 200,
+      "backoffMaxMs": 3000,
+      "jitter": false,
+      "rng": 0.7,
+      "expectedMs": 200
+    },
+    {
+      "id": "backoff-002",
+      "attempt": 2,
+      "backoffBaseMs": 200,
+      "backoffMaxMs": 3000,
+      "jitter": false,
+      "rng": 0.7,
+      "expectedMs": 400
+    },
+    {
+      "id": "backoff-003",
+      "attempt": 5,
+      "backoffBaseMs": 200,
+      "backoffMaxMs": 3000,
+      "jitter": false,
+      "rng": 0.7,
+      "expectedMs": 3000
+    },
+    {
+      "id": "backoff-004",
+      "attempt": 3,
+      "backoffBaseMs": 200,
+      "backoffMaxMs": 3000,
+      "jitter": true,
+      "rng": 0.7,
+      "expectedMs": 560
+    },
+    {
+      "id": "backoff-005",
+      "attempt": 1,
+      "backoffBaseMs": 200,
+      "backoffMaxMs": 3000,
+      "jitter": true,
+      "rng": 0,
+      "expectedMs": 0
+    }
+  ]
+}

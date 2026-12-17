@@ -1,0 +1,27 @@
+version: 1
+
+regions:
+  - id: us-east-1
+    enabled: true
+    priority: 100
+    tags: [north-america, east]
+
+  - id: us-west-2
+    enabled: true
+    priority: 90
+    tags: [north-america, west]
+
+  - id: eu-central-1
+    enabled: true
+    priority: 80
+    tags: [europe]
+
+  - id: ap-northeast-1
+    enabled: true
+    priority: 90
+    tags: [asia, japan]
+
+  - id: ap-southeast-1
+    enabled: true
+    priority: 85
+    tags: [asia, southeast-asia]

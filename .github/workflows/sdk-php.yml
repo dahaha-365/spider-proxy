@@ -1,0 +1,41 @@
+name: PHP SDK
+
+on:
+  push:
+    branches: [main, develop, next]
+    paths:
+      - "packages/sdk-php/**"
+      - "packages/protocol/**"
+      - "tests/contract/**/test-php.php"
+      - "tests/fixtures/**"
+      - "supported-versions.json"
+      - ".github/workflows/sdk-php.yml"
+  pull_request:
+    branches: [main, develop, next]
+    paths:
+      - "packages/sdk-php/**"
+      - "packages/protocol/**"
+      - "tests/contract/**/test-php.php"
+      - "tests/fixtures/**"
+      - "supported-versions.json"
+      - ".github/workflows/sdk-php.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # PHP 8.2 is the minimum still-supported branch on the snapshot date (security EOL 2026-12-31).
+        php-version: ['8.2', '8.3']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+          coverage: none
+      - run: composer install --working-dir=packages/sdk-php --no-interaction --prefer-dist
+      - run: composer --working-dir=packages/sdk-php test

@@ -1,0 +1,17 @@
+"""Optional Scrapy integration for Spider Proxy."""
+
+from .settings import (
+    DEFAULT_SETTINGS,
+    DOWNLOADER_MIDDLEWARES,
+    SPIDER_PROXY_CONFIG,
+    SPIDER_PROXY_ENABLED,
+    SPIDER_PROXY_STRICT,
+)
+
+__all__ = [
+    "DEFAULT_SETTINGS",
+    "DOWNLOADER_MIDDLEWARES",
+    "SPIDER_PROXY_CONFIG",
+    "SPIDER_PROXY_ENABLED",
+    "SPIDER_PROXY_STRICT",
+]

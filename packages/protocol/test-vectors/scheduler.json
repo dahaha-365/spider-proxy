@@ -1,0 +1,531 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "scheduler-001",
+      "strategy": "round_robin",
+      "nodes": [
+        {
+          "id": "a",
+          "enabled": true
+        },
+        {
+          "id": "b",
+          "enabled": true
+        },
+        {
+          "id": "c",
+          "enabled": true
+        }
+      ],
+      "expected": [
+        "a",
+        "b",
+        "c",
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "id": "scheduler-002",
+      "strategy": "random",
+      "nodes": [
+        {
+          "id": "a",
+          "enabled": true
+        },
+        {
+          "id": "b",
+          "enabled": false
+        },
+        {
+          "id": "c",
+          "enabled": true
+        }
+      ],
+      "expectedEligible": [
+        "a",
+        "c"
+      ]
+    },
+    {
+      "id": "scheduler-003",
+      "strategy": "weighted_random",
+      "nodes": [
+        {
+          "id": "a",
+          "weight": 1,
+          "enabled": true
+        },
+        {
+          "id": "b",
+          "weight": 3,
+          "enabled": true
+        }
+      ],
+      "expectedProbabilities": {
+        "a": 0.25,
+        "b": 0.75
+      }
+    },
+    {
+      "id": "scheduler-004",
+      "kind": "selection",
+      "strategy": "weighted_random",
+      "rngValues": [
+        0,
+        0.2,
+        0.6,
+        0.999999
+      ],
+      "nodes": [
+        {
+          "id": "a",
+          "weight": 1,
+          "enabled": true
+        },
+        {
+          "id": "b",
+          "weight": 3,
+          "enabled": true
+        }
+      ],
+      "expected": [
+        "a",
+        "a",
+        "b",
+        "b"
+      ]
+    },
+    {
+      "id": "scheduler-005",
+      "kind": "affinity",
+      "strategy": "round_robin",
+      "nodes": [
+        {
+          "id": "c",
+          "enabled": true
+        },
+        {
+          "id": "a",
+          "enabled": true
+        },
+        {
+          "id": "b",
+          "enabled": true
+        }
+      ],
+      "sessionKey": "sess-1",
+      "domain": "example.com",
+      "policyVersion": 1,
+      "expected": "a",
+      "expectedBucket": 0
+    },
+    {
+      "id": "scheduler-006",
+      "kind": "affinity_remap",
+      "strategy": "round_robin",
+      "nodes": [
+        {
+          "id": "a",
+          "enabled": true
+        },
+        {
+          "id": "b",
+          "enabled": false
+        },
+        {
+          "id": "c",
+          "enabled": true
+        }
+      ],
+      "sessionKey": "sess-1",
+      "domain": "example.com",
+      "policyVersion": 1,
+      "expected": "c",
+      "expectedBucket": 1
+    },
+    {
+      "id": "scheduler-007",
+      "kind": "policy_match",
+      "policies": [
+        {
+          "domain": "example.com",
+          "match": "suffix"
+        },
+        {
+          "domain": "sub.example.com",
+          "match": "suffix"
+        },
+        {
+          "domain": "api.example.org",
+          "match": "exact"
+        },
+        {
+          "domain": "EXAMPLE.NET",
+          "match": "suffix"
+        }
+      ],
+      "cases": [
+        {
+          "hostname": "example.com",
+          "expected": "example.com"
+        },
+        {
+          "hostname": "notexample.com",
+          "expected": null
+        },
+        {
+          "hostname": "a.example.com",
+          "expected": "example.com"
+        },
+        {
+          "hostname": "x.sub.example.com",
+          "expected": "sub.example.com"
+        },
+        {
+          "hostname": "api.example.org",
+          "expected": "api.example.org"
+        },
+        {
+          "hostname": "x.api.example.org",
+          "expected": null
+        },
+        {
+          "hostname": "api.example.net",
+          "expected": "EXAMPLE.NET"
+        },
+        {
+          "hostname": "API.EXAMPLE.ORG.",
+          "expected": "api.example.org"
+        }
+      ]
+    },
+    {
+      "id": "scheduler-008",
+      "kind": "health",
+      "config": {
+        "minSamples": 5,
+        "sampleWindow": 100,
+        "failureThreshold": 0.5,
+        "cooldownMs": 30000,
+        "recoverySuccesses": 3,
+        "targetLatencyMs": 1000,
+        "latencyAlpha": 0.2,
+        "betaAlpha": 1,
+        "betaBeta": 1,
+        "openAfterConsecutiveFailures": 3
+      },
+      "steps": [
+        {
+          "op": "success",
+          "latencyMs": 100,
+          "now": 1000,
+          "expectedState": "healthy"
+        },
+        {
+          "op": "failure",
+          "now": 2000,
+          "expectedState": "healthy"
+        },
+        {
+          "op": "success",
+          "latencyMs": 100,
+          "now": 3000,
+          "expectedState": "healthy"
+        },
+        {
+          "op": "failure",
+          "now": 4000,
+          "expectedState": "healthy"
+        },
+        {
+          "op": "success",
+          "latencyMs": 100,
+          "now": 5000,
+          "expectedState": "healthy"
+        },
+        {
+          "op": "failure",
+          "now": 6000,
+          "expectedState": "healthy"
+        },
+        {
+          "op": "failure",
+          "now": 7000,
+          "expectedState": "degraded"
+        },
+        {
+          "op": "success",
+          "latencyMs": 200,
+          "now": 8000,
+          "expectedState": "degraded"
+        },
+        {
+          "op": "success",
+          "latencyMs": 200,
+          "now": 9000,
+          "expectedState": "degraded"
+        },
+        {
+          "op": "success",
+          "latencyMs": 200,
+          "now": 10000,
+          "expectedState": "healthy"
+        },
+        {
+          "op": "failure",
+          "now": 11000,
+          "expectedState": "healthy"
+        },
+        {
+          "op": "failure",
+          "now": 12000,
+          "expectedState": "healthy"
+        },
+        {
+          "op": "failure",
+          "now": 13000,
+          "expectedState": "open"
+        },
+        {
+          "op": "refresh",
+          "now": 42999,
+          "expectedState": "open"
+        },
+        {
+          "op": "refresh",
+          "now": 43000,
+          "expectedState": "half_open"
+        },
+        {
+          "op": "failure",
+          "now": 44000,
+          "expectedState": "open"
+        },
+        {
+          "op": "refresh",
+          "now": 73999,
+          "expectedState": "open"
+        },
+        {
+          "op": "refresh",
+          "now": 74000,
+          "expectedState": "half_open"
+        },
+        {
+          "op": "success",
+          "latencyMs": 50,
+          "now": 75000,
+          "expectedState": "healthy"
+        }
+      ],
+      "finalMetrics": {
+        "requests": 15,
+        "successes": 7,
+        "failures": 8,
+        "consecutiveFailures": 0,
+        "consecutiveSuccesses": 1,
+        "state": "healthy",
+        "latencyEwmaMs": 129.04,
+        "successRate": 0.466666666667
+      }
+    },
+    {
+      "id": "scheduler-009",
+      "kind": "scoring",
+      "config": {
+        "betaAlpha": 1,
+        "betaBeta": 1,
+        "targetLatencyMs": 1000,
+        "recoverySuccesses": 3
+      },
+      "nodes": [
+        {
+          "id": "a",
+          "weight": 100,
+          "requests": 10,
+          "successes": 9,
+          "failures": 1,
+          "latencyEwmaMs": 200,
+          "successRate": 0.9,
+          "consecutiveFailures": 0,
+          "consecutiveSuccesses": 5,
+          "state": "healthy"
+        },
+        {
+          "id": "b",
+          "weight": 100,
+          "requests": 10,
+          "successes": 5,
+          "failures": 5,
+          "latencyEwmaMs": 100,
+          "successRate": 0.5,
+          "consecutiveFailures": 0,
+          "consecutiveSuccesses": 5,
+          "state": "healthy"
+        },
+        {
+          "id": "c",
+          "weight": 50,
+          "requests": 3,
+          "successes": 3,
+          "failures": 0,
+          "latencyEwmaMs": 50,
+          "successRate": 1,
+          "consecutiveFailures": 0,
+          "consecutiveSuccesses": 3,
+          "state": "healthy"
+        }
+      ],
+      "expectedScores": {
+        "a": 0.870619225923,
+        "b": 0.746451225411,
+        "c": 0.84536882735
+      },
+      "expectedAuto": "a",
+      "expectedLowestLatency": "b",
+      "expectedHighestSuccessRate": "a",
+      "expectedEligible": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "id": "scheduler-010",
+      "kind": "eligibility",
+      "nodes": [
+        {
+          "id": "a",
+          "region": "us-east-1",
+          "enabled": true,
+          "state": "healthy",
+          "cooldownUntil": null,
+          "now": 100000
+        },
+        {
+          "id": "b",
+          "region": "us-west-2",
+          "enabled": true,
+          "state": "healthy",
+          "cooldownUntil": null,
+          "now": 100000
+        },
+        {
+          "id": "c",
+          "region": "eu-central-1",
+          "enabled": true,
+          "state": "open",
+          "cooldownUntil": 150000,
+          "now": 100000
+        },
+        {
+          "id": "d",
+          "region": "us-east-1",
+          "enabled": false,
+          "state": "healthy",
+          "cooldownUntil": null,
+          "now": 100000
+        }
+      ],
+      "requestCases": [
+        {
+          "region": null,
+          "preferredRegions": [],
+          "expected": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "region": null,
+          "preferredRegions": [
+            "us-west-2",
+            "ap-northeast-1"
+          ],
+          "expected": [
+            "b"
+          ]
+        },
+        {
+          "region": null,
+          "preferredRegions": [
+            "eu-central-1"
+          ],
+          "expected": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "region": "us-east-1",
+          "preferredRegions": [],
+          "expected": [
+            "a"
+          ]
+        },
+        {
+          "region": "eu-central-1",
+          "preferredRegions": [],
+          "expected": []
+        }
+      ]
+    },
+    {
+      "id": "scheduler-011",
+      "kind": "selection",
+      "strategy": "lowest_latency",
+      "nodes": [
+        {
+          "id": "a",
+          "enabled": true,
+          "weight": 100,
+          "metrics": {
+            "requests": 2,
+            "successes": 2,
+            "failures": 0,
+            "latencyEwmaMs": 10,
+            "successRate": 1,
+            "consecutiveFailures": 0,
+            "consecutiveSuccesses": 2,
+            "state": "healthy"
+          }
+        },
+        {
+          "id": "b",
+          "enabled": true,
+          "weight": 50,
+          "metrics": {
+            "requests": 6,
+            "successes": 5,
+            "failures": 1,
+            "latencyEwmaMs": 120,
+            "successRate": 0.833333333333,
+            "consecutiveFailures": 0,
+            "consecutiveSuccesses": 3,
+            "state": "healthy"
+          }
+        },
+        {
+          "id": "c",
+          "enabled": true,
+          "weight": 100,
+          "metrics": {
+            "requests": 6,
+            "successes": 5,
+            "failures": 1,
+            "latencyEwmaMs": 120,
+            "successRate": 0.833333333333,
+            "consecutiveFailures": 0,
+            "consecutiveSuccesses": 3,
+            "state": "healthy"
+          }
+        }
+      ],
+      "minSamples": 5,
+      "expected": "c"
+    }
+  ]
+}

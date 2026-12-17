@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spider-proxy.dev/schemas/error.schema.json",
+  "title": "ProxyErrorEnvelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "error"
+  ],
+  "properties": {
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message",
+        "requestId",
+        "retryable"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "AUTH_FAILED",
+            "AUTH_TIMESTAMP_EXPIRED",
+            "INVALID_REQUEST",
+            "INVALID_URL",
+            "SSRF_BLOCKED",
+            "UNSUPPORTED_METHOD",
+            "REQUEST_TOO_LARGE",
+            "RESPONSE_TOO_LARGE",
+            "TARGET_DNS_FAILED",
+            "TARGET_CONNECT_FAILED",
+            "TARGET_TLS_FAILED",
+            "TARGET_TIMEOUT",
+            "TARGET_REDIRECT_BLOCKED",
+            "TARGET_RESPONSE_ERROR",
+            "RATE_LIMITED",
+            "GATEWAY_INTERNAL_ERROR",
+            "LEGACY_DISABLED"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "requestId": {
+          "type": "string"
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

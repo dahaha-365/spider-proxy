@@ -1,0 +1,29 @@
+{
+  "name": "spider-proxy-next",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.21.0",
+  "scripts": {
+    "build": "pnpm --filter @spider-proxy/gateway build",
+    "test": "pnpm --filter @spider-proxy/gateway test",
+    "test:all": "bash scripts/test-all.sh",
+    "protocol:validate": "redocly lint packages/protocol/openapi/openapi.yaml",
+    "deploy:regions": "tsx deployment/scripts/deploy-regions.ts",
+    "deploy:collect": "tsx deployment/scripts/collect-endpoints.ts",
+    "deploy:smoke": "tsx deployment/scripts/smoke-test.ts",
+    "deploy:remove": "tsx deployment/scripts/remove-regions.ts",
+    "deploy:validate": "tsx deployment/scripts/validate-config.ts"
+  },
+  "devDependencies": {
+    "@redocly/cli": "^2.0.0",
+    "execa": "^9.5.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "yaml": "^2.7.0"
+  },
+  "license": "GPL-3.0-only",
+  "engines": {
+    "node": ">=22",
+    "pnpm": ">=11"
+  }
+}

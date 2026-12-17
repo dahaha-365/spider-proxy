@@ -1,0 +1,55 @@
+version: 1
+
+client:
+  timeoutMs: 25000
+  maxRetries: 2
+  strict: true
+
+  strategy: auto
+
+  concurrency:
+    maxGlobal: 20
+    maxPerNode: 5
+
+auth:
+  keyId: personal-01
+  secretEnv: SPIDER_PROXY_SECRET
+
+nodesFile: ./nodes.yaml
+policiesFile: ./policies.yaml
+
+scheduler:
+  minSamples: 5
+  sampleWindow: 100
+  failureThreshold: 0.5
+  cooldownMs: 30000
+  recoverySuccesses: 3
+
+health:
+  activeProbe: false
+  passiveTracking: true
+
+retry:
+  retryableMethods:
+    - GET
+    - HEAD
+    - OPTIONS
+
+  retryableStatuses:
+    - 408
+    - 425
+    - 429
+    - 500
+    - 502
+    - 503
+    - 504
+
+  maxAttempts: 3
+  backoffBaseMs: 200
+  backoffMaxMs: 3000
+  jitter: true
+
+logging:
+  level: INFO
+  requestMetrics: true
+  sensitiveHeaders: false

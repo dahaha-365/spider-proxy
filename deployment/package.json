@@ -1,0 +1,24 @@
+{
+  "name": "@spider-proxy/deployment",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Serverless Framework v4 AWS deployment for Spider Proxy Next",
+  "scripts": {
+    "print:dev": "serverless print --stage dev --region us-east-1",
+    "package:dev": "serverless package --stage dev --region us-east-1",
+    "deploy": "serverless deploy",
+    "remove": "serverless remove",
+    "validate": "tsx scripts/validate-config.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
+    "execa": "^9.5.0",
+    "serverless": "^4.4.0",
+    "serverless-esbuild": "^1.55.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "yaml": "^2.7.0"
+  }
+}

@@ -1,0 +1,21 @@
+version: 1
+
+environments:
+  dev:
+    name: development
+    legacyEnabled: true
+    logLevel: debug
+    corsOrigins: []
+    logRetentionDays: 7
+  staging:
+    name: staging
+    legacyEnabled: true
+    logLevel: info
+    corsOrigins: []
+    logRetentionDays: 14
+  prod:
+    name: production
+    legacyEnabled: true
+    logLevel: info
+    corsOrigins: []
+    logRetentionDays: 30

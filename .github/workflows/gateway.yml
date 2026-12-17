@@ -1,0 +1,44 @@
+name: Gateway
+
+on:
+  push:
+    branches: [main, develop, next]
+    paths:
+      - "apps/gateway/**"
+      - "packages/protocol/test-vectors/**"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/gateway.yml"
+  pull_request:
+    branches: [main, develop, next]
+    paths:
+      - "apps/gateway/**"
+      - "packages/protocol/test-vectors/**"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/gateway.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  gateway:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.21.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @spider-proxy/gateway typecheck
+      - run: pnpm --filter @spider-proxy/gateway test
+      - run: pnpm --filter @spider-proxy/gateway build
+      - name: Upload gateway bundles
+        uses: actions/upload-artifact@v4
+        with:
+          name: gateway-dist
+          path: apps/gateway/dist
+          retention-days: 7

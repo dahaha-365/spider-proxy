@@ -1,0 +1,108 @@
+{
+  "config": {
+    "version": 1,
+    "client": {
+      "timeoutMs": 18000,
+      "maxRetries": 1,
+      "strict": true,
+      "strategy": "highest_success_rate",
+      "concurrency": {
+        "maxGlobal": 20,
+        "maxPerNode": 3
+      }
+    },
+    "auth": {
+      "keyId": "test-key",
+      "secretEnv": "SP_TEST_SECRET",
+      "secret": null
+    },
+    "nodesFile": "./nodes.yaml",
+    "policiesFile": "./policies.yaml",
+    "scheduler": {
+      "minSamples": 3,
+      "sampleWindow": 100,
+      "failureThreshold": 0.5,
+      "cooldownMs": 30000,
+      "recoverySuccesses": 3,
+      "targetLatencyMs": 1000,
+      "latencyAlpha": 0.2,
+      "betaAlpha": 1,
+      "betaBeta": 1,
+      "openAfterConsecutiveFailures": 3
+    },
+    "health": {
+      "activeProbe": false,
+      "passiveTracking": true
+    },
+    "retry": {
+      "retryableMethods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "retryableStatuses": [
+        408,
+        425,
+        429,
+        500,
+        502,
+        503,
+        504
+      ],
+      "maxAttempts": 2,
+      "backoffBaseMs": 200,
+      "backoffMaxMs": 3000,
+      "jitter": false
+    },
+    "logging": {
+      "level": "INFO",
+      "requestMetrics": true,
+      "sensitiveHeaders": false
+    }
+  },
+  "nodes": [
+    {
+      "id": "test-a",
+      "region": "us-east-1",
+      "endpoint": "https://a.example.test",
+      "enabled": true,
+      "weight": 100
+    },
+    {
+      "id": "test-b",
+      "region": "us-west-2",
+      "endpoint": "https://b.example.test",
+      "enabled": false,
+      "weight": 50
+    }
+  ],
+  "policyDefaults": {
+    "strategy": "highest_success_rate",
+    "timeoutMs": 15000,
+    "maxRetries": 1,
+    "affinity": true
+  },
+  "policies": [
+    {
+      "domain": "example.com",
+      "match": "suffix",
+      "strategy": "highest_success_rate",
+      "timeoutMs": 15000,
+      "maxRetries": 1,
+      "affinity": true,
+      "preferredRegions": []
+    },
+    {
+      "domain": "api.example.org",
+      "match": "exact",
+      "strategy": "highest_success_rate",
+      "timeoutMs": 9000,
+      "maxRetries": 1,
+      "affinity": false,
+      "preferredRegions": [
+        "us-east-1",
+        "us-west-2"
+      ]
+    }
+  ]
+}

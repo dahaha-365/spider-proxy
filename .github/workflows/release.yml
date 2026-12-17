@@ -1,0 +1,114 @@
+name: Release SDKs
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build-artifacts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.21.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - uses: astral-sh/setup-uv@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+      - run: pnpm install --frozen-lockfile
+      - name: Build JavaScript SDK
+        run: pnpm --filter @spider-proxy/sdk build
+      - name: Build Python SDK
+        run: |
+          uv build --package spider-proxy
+          cp packages/sdk-python/dist/* dist-python 2>/dev/null || true
+      - name: Package JavaScript SDK
+        run: |
+          mkdir -p release-artifacts
+          (cd packages/sdk-js && pnpm pack --pack-destination ../../release-artifacts)
+      - name: Package Python SDK
+        run: |
+          mkdir -p release-artifacts
+          uv build --package spider-proxy --out-dir release-artifacts
+      - name: Verify Go SDK
+        run: |
+          cd packages/sdk-go
+          go vet ./...
+          go test ./...
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdk-artifacts
+          path: release-artifacts
+
+  publish-npm:
+    needs: build-artifacts
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.21.0
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm --filter @spider-proxy/sdk build
+      - run: pnpm --filter @spider-proxy/sdk publish --no-git-checks --access public --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  publish-pypi:
+    needs: build-artifacts
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: sdk-artifacts
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  publish-crates:
+    needs: build-artifacts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo publish -p spider-proxy
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+
+  github-release:
+    needs: [publish-npm, publish-pypi, publish-crates]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: sdk-artifacts
+          path: release-artifacts
+      - run: gh release create "${GITHUB_REF_NAME}" release-artifacts/* --generate-notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "errors": [
+    {
+      "code": "AUTH_FAILED",
+      "httpStatus": 401,
+      "retryable": false,
+      "canRetry": false,
+      "canSwitchNode": false,
+      "exception": "AuthenticationError"
+    },
+    {
+      "code": "AUTH_TIMESTAMP_EXPIRED",
+      "httpStatus": 401,
+      "retryable": false,
+      "canRetry": false,
+      "canSwitchNode": false,
+      "exception": "AuthenticationError"
+    },
+    {
+      "code": "INVALID_REQUEST",
+      "httpStatus": 400,
+      "retryable": false,
+      "canRetry": false,
+      "canSwitchNode": false,
+      "exception": "InvalidRequestError"
+    },
+    {
+      "code": "INVALID_URL",
+      "httpStatus": 400,
+      "retryable": false,
+      "canRetry": false,
+      "canSwitchNode": false,
+      "exception": "InvalidRequestError"
+    },
+    {
+      "code": "SSRF_BLOCKED",
+      "httpStatus": 403,
+      "retryable": false,
+      "canRetry": false,
+      "canSwitchNode": false,
+      "exception": "SecurityError"
+    },
+    {
+      "code": "UNSUPPORTED_METHOD",
+      "httpStatus": 405,
+      "retryable": false,
+      "canRetry": false,
+      "canSwitchNode": false,
+      "exception": "InvalidRequestError"
+    },
+    {
+      "code": "REQUEST_TOO_LARGE",
+      "httpStatus": 413,
+      "retryable": false,
+      "canRetry": false,
+      "canSwitchNode": false,
+      "exception": "PayloadTooLargeError"
+    },
+    {
+      "code": "RESPONSE_TOO_LARGE",
+      "httpStatus": 502,
+      "retryable": false,
+      "canRetry": false,
+      "canSwitchNode": false,
+      "exception": "PayloadTooLargeError"
+    },
+    {
+      "code": "TARGET_DNS_FAILED",
+      "httpStatus": 502,
+      "retryable": true,
+      "canRetry": true,
+      "canSwitchNode": true,
+      "exception": "UpstreamError"
+    },
+    {
+      "code": "TARGET_CONNECT_FAILED",
+      "httpStatus": 502,
+      "retryable": true,
+      "canRetry": true,
+      "canSwitchNode": true,
+      "exception": "UpstreamError"
+    },
+    {
+      "code": "TARGET_TLS_FAILED",
+      "httpStatus": 502,
+      "retryable": false,
+      "canRetry": false,
+      "canSwitchNode": true,
+      "exception": "UpstreamError"
+    },
+    {
+      "code": "TARGET_TIMEOUT",
+      "httpStatus": 504,
+      "retryable": true,
+      "canRetry": true,
+      "canSwitchNode": true,
+      "exception": "UpstreamError"
+    },
+    {
+      "code": "TARGET_REDIRECT_BLOCKED",
+      "httpStatus": 502,
+      "retryable": false,
+      "canRetry": false,
+      "canSwitchNode": false,
+      "exception": "SecurityError"
+    },
+    {
+      "code": "TARGET_RESPONSE_ERROR",
+      "httpStatus": 502,
+      "retryable": true,
+      "canRetry": true,
+      "canSwitchNode": true,
+      "exception": "UpstreamError"
+    },
+    {
+      "code": "RATE_LIMITED",
+      "httpStatus": 429,
+      "retryable": true,
+      "canRetry": true,
+      "canSwitchNode": true,
+      "exception": "RateLimitedError"
+    },
+    {
+      "code": "GATEWAY_INTERNAL_ERROR",
+      "httpStatus": 500,
+      "retryable": true,
+      "canRetry": true,
+      "canSwitchNode": true,
+      "exception": "GatewayError"
+    },
+    {
+      "code": "LEGACY_DISABLED",
+      "httpStatus": 410,
+      "retryable": false,
+      "canRetry": false,
+      "canSwitchNode": false,
+      "exception": "InvalidRequestError"
+    }
+  ]
+}

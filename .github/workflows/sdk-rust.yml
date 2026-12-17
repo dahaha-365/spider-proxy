@@ -1,0 +1,44 @@
+name: Rust SDK
+
+on:
+  push:
+    branches: [main, develop, next]
+    paths:
+      - "packages/sdk-rust/**"
+      - "packages/protocol/**"
+      - "tests/contract/**/test-rust.rs"
+      - "tests/fixtures/**"
+      - "supported-versions.json"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/sdk-rust.yml"
+  pull_request:
+    branches: [main, develop, next]
+    paths:
+      - "packages/sdk-rust/**"
+      - "packages/protocol/**"
+      - "tests/contract/**/test-rust.rs"
+      - "tests/fixtures/**"
+      - "supported-versions.json"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/sdk-rust.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Rust only supports the latest stable release; 1.100 is the minimum declared by rust-version.
+        toolchain: ['1.100.0', 'stable']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ matrix.toolchain }}
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --workspace --all-features

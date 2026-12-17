@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spider-proxy.dev/schemas/response.schema.json",
+  "title": "GatewayLambdaSuccessResponse",
+  "description": "Lambda proxy response shape for a successful proxy pass-through. The HTTP status is the target status.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "statusCode",
+    "headers",
+    "body",
+    "isBase64Encoded"
+  ],
+  "properties": {
+    "statusCode": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 599
+    },
+    "headers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "required": [
+        "X-SP-Request-Id",
+        "X-SP-Gateway-Version"
+      ]
+    },
+    "cookies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "body": {
+      "type": "string"
+    },
+    "isBase64Encoded": {
+      "type": "boolean"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+custom:
+  environmentConfig:
+    environmentName: development
+    legacyEnabled: true
+    logLevel: debug
+    corsOrigins: []
+    logRetentionDays: 7

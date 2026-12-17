@@ -1,0 +1,55 @@
+[package]
+name = "spider-proxy"
+version = "1.0.0"
+edition = "2024"
+description = "Rust SDK for Spider Proxy Protocol V1"
+rust-version = "1.100"
+license = "GPL-3.0-only"
+
+[lib]
+name = "spider_proxy"
+path = "src/lib.rs"
+
+[features]
+default = []
+blocking = ["reqwest/blocking"]
+
+[dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls"] }
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+hmac = "0.12"
+sha2 = "0.10"
+base64 = "0.22"
+url = "2"
+thiserror = "2"
+tracing = "0.1"
+futures-util = "0.3"
+rand = "0.8"
+bytes = "1"
+
+[[test]]
+name = "contract_hmac"
+path = "../../tests/contract/hmac/test-rust.rs"
+
+[[test]]
+name = "contract_scheduler"
+path = "../../tests/contract/scheduler/test-rust.rs"
+
+[[test]]
+name = "contract_retry"
+path = "../../tests/contract/retry/test-rust.rs"
+
+[[test]]
+name = "contract_errors"
+path = "../../tests/contract/errors/test-rust.rs"
+
+[[test]]
+name = "contract_config"
+path = "../../tests/contract/config/test-rust.rs"
+
+[[test]]
+name = "contract_response"
+path = "../../tests/contract/response/test-rust.rs"

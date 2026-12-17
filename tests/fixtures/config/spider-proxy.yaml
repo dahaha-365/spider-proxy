@@ -1,0 +1,17 @@
+version: 1
+client:
+  timeoutMs: 18000
+  maxRetries: 1
+  strategy: highest_success_rate
+  concurrency:
+    maxPerNode: 3
+auth:
+  keyId: test-key
+  secretEnv: SP_TEST_SECRET
+nodesFile: ./nodes.yaml
+policiesFile: ./policies.yaml
+scheduler:
+  minSamples: 3
+retry:
+  maxAttempts: 2
+  jitter: false

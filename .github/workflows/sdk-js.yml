@@ -1,0 +1,77 @@
+name: Node and Bun SDK
+
+on:
+  push:
+    branches: [main, develop, next]
+    paths:
+      - "packages/sdk-js/**"
+      - "packages/protocol/**"
+      - "tests/contract/**/test-js.ts"
+      - "tests/fixtures/**"
+      - "supported-versions.json"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/sdk-js.yml"
+  pull_request:
+    branches: [main, develop, next]
+    paths:
+      - "packages/sdk-js/**"
+      - "packages/protocol/**"
+      - "tests/contract/**/test-js.ts"
+      - "tests/fixtures/**"
+      - "supported-versions.json"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/sdk-js.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  sdk-node:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Node 22 is the oldest still-supported LTS (minimum SDK version); 24 is current LTS.
+        node-version: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.21.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Install workspace
+        run: pnpm install --frozen-lockfile
+      - name: Build and test with Node ${{ matrix.node-version }}
+        run: |
+          pnpm --filter @spider-proxy/sdk build
+          pnpm --filter @spider-proxy/sdk test
+          for f in hmac scheduler retry errors config response; do
+            pnpm exec tsx "tests/contract/$f/test-js.ts"
+          done
+
+  sdk-bun:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Bun 1.1.0 is the minimum that preserves multiple Set-Cookie values.
+        bun-version: ['1.1.0', 'latest']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ matrix.bun-version }}
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.21.0
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Test with Bun 1.x
+        run: bun packages/sdk-js/tests/run.ts

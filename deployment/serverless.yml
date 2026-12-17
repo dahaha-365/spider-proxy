@@ -1,0 +1,123 @@
+service: spider-proxy-next
+
+frameworkVersion: '4'
+
+configValidationMode: error
+
+plugins:
+  - serverless-esbuild
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  architecture: arm64
+
+  stage: ${opt:stage, 'dev'}
+  region: ${opt:region, 'us-east-1'}
+
+  memorySize: 1024
+  timeout: 28
+
+  logRetentionInDays: ${self:custom.environmentConfig.logRetentionDays}
+
+  environment:
+    SP_PROTOCOL_VERSION: "1"
+    SP_LEGACY_ENABLED: "${env:SP_LEGACY_ENABLED, self:custom.environmentConfig.legacyEnabled}"
+    SP_AUTH_KEY_ID: "${env:SP_AUTH_KEY_ID, ''}"
+    SP_AUTH_SECRET: "${env:SP_AUTH_SECRET, ''}"
+    SP_MAX_REQUEST_BYTES: "4194304"
+    SP_MAX_RESPONSE_BYTES: "4194304"
+    SP_MAX_REDIRECTS: "5"
+    SP_TARGET_TIMEOUT_MS: "24000"
+    SP_LOG_LEVEL: "${env:SP_LOG_LEVEL, self:custom.environmentConfig.logLevel}"
+    SP_ALLOWED_PORTS: "80,443"
+
+  httpApi:
+    payload: '2.0'
+    cors:
+      allowedOrigins: ${self:custom.environmentConfig.corsOrigins}
+      allowedHeaders:
+        - Content-Type
+        - Authorization
+        - X-SP-Version
+        - X-SP-Timestamp
+        - X-SP-Nonce
+        - X-SP-Content-SHA256
+        - X-SP-Key-Id
+        - X-SP-Signature
+      allowedMethods:
+        - POST
+        - GET
+      maxAge: 600
+
+  iam:
+    role:
+      statements: []
+
+functions:
+  proxy:
+    name: ${self:service}-${sls:stage}-proxy
+    handler: src/handler.handler
+    description: Spider Proxy Protocol V1 Gateway
+    events:
+      - httpApi:
+          path: /v1/proxy
+          method: POST
+
+  health:
+    name: ${self:service}-${sls:stage}-health
+    handler: src/health.handler
+    description: Spider Proxy Gateway health check
+    timeout: 5
+    events:
+      - httpApi:
+          path: /health
+          method: GET
+
+  capabilities:
+    name: ${self:service}-${sls:stage}-capabilities
+    handler: src/capabilities.handler
+    description: Spider Proxy Protocol V1 capabilities
+    timeout: 5
+    events:
+      - httpApi:
+          path: /v1/capabilities
+          method: GET
+
+package:
+  individually: false
+  patterns:
+    - '!test/**'
+    - '!tests/**'
+    - '!docs/**'
+    - '!coverage/**'
+    - '!*.md'
+    - '!.env*'
+
+custom:
+  environmentConfig: ${file(./serverless.${sls:stage}.yml):custom.environmentConfig}
+  esbuild:
+    bundle: true
+    minify: true
+    sourcemap: false
+    target: node24
+    platform: node
+    format: cjs
+
+resources:
+  Resources:
+    GatewayAccessLogGroup:
+      Type: AWS::Logs::LogGroup
+      Properties:
+        LogGroupName: /aws/apigateway/${self:service}-${sls:stage}
+        RetentionInDays: ${self:custom.environmentConfig.logRetentionDays}
+
+  Outputs:
+    ServiceName:
+      Value: ${self:service}
+
+    Region:
+      Value: ${aws:region}
+
+    Stage:
+      Value: ${sls:stage}

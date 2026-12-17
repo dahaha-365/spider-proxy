@@ -1,0 +1,80 @@
+name: Integration and Contract Tests
+
+on:
+  push:
+    branches: [main, develop, next]
+  pull_request:
+    branches: [main, develop, next]
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.21.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: '3.11'
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.100.0'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+      - name: Install JavaScript workspace
+        run: pnpm install --frozen-lockfile
+      - name: Protocol validation and supported versions
+        run: |
+          pnpm protocol:validate
+          node scripts/validate-protocol.mjs
+          node scripts/check-supported-versions.mjs
+      - name: Gateway integration and security tests
+        run: |
+          pnpm --filter @spider-proxy/gateway build
+          pnpm --filter @spider-proxy/gateway test
+      - name: JavaScript SDK tests
+        run: |
+          pnpm --filter @spider-proxy/sdk build
+          pnpm --filter @spider-proxy/sdk test
+      - name: Python SDK and contract tests
+        run: |
+          uv sync --all-packages --all-extras --python 3.11
+          uv run --python 3.11 pytest packages/sdk-python/tests \
+            tests/contract/hmac/test-python.py \
+            tests/contract/scheduler/test-python.py \
+            tests/contract/retry/test-python.py \
+            tests/contract/errors/test-python.py \
+            tests/contract/config/test-python.py \
+            tests/contract/response/test-python.py
+      - name: Rust SDK and contract tests
+        run: cargo test --workspace --all-features
+      - name: PHP SDK and contract tests
+        run: |
+          composer install --working-dir=packages/sdk-php --no-interaction --prefer-dist
+          composer --working-dir=packages/sdk-php test
+      - name: Go SDK and contract tests
+        run: |
+          cd packages/sdk-go
+          go vet ./...
+          go test ./...
+          cd ../../tests/contract
+          for c in hmac scheduler retry errors config response; do
+            go run "./$c"
+          done
+      - name: Deployment configuration validation
+        run: pnpm deploy:validate

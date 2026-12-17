@@ -1,0 +1,57 @@
+name: Go SDK
+
+on:
+  push:
+    branches: [main, develop, next]
+    paths:
+      - "packages/sdk-go/**"
+      - "packages/protocol/**"
+      - "tests/contract/**/test-go.go"
+      - "tests/contract/go.mod"
+      - "tests/contract/go.sum"
+      - "tests/fixtures/**"
+      - "supported-versions.json"
+      - ".github/workflows/sdk-go.yml"
+  pull_request:
+    branches: [main, develop, next]
+    paths:
+      - "packages/sdk-go/**"
+      - "packages/protocol/**"
+      - "tests/contract/**/test-go.go"
+      - "tests/contract/go.mod"
+      - "tests/contract/go.sum"
+      - "tests/fixtures/**"
+      - "supported-versions.json"
+      - ".github/workflows/sdk-go.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Go supports the current two releases: 1.26 (minimum) and 1.27.
+        go-version: ['1.26.x', '1.27.x']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go-version }}
+          cache-dependency-path: |
+            packages/sdk-go/go.sum
+            tests/contract/go.sum
+      - name: Format, vet and test Go SDK
+        run: |
+          test -z "$(gofmt -l packages/sdk-go tests/contract)"
+          cd packages/sdk-go
+          go vet ./...
+          go test ./...
+      - name: Run Go contract tests
+        run: |
+          cd tests/contract
+          for c in hmac scheduler retry errors config response; do
+            go run "./$c"
+          done

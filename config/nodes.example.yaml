@@ -1,0 +1,20 @@
+version: 1
+
+nodes:
+  - id: aws-us-east-1
+    region: us-east-1
+    endpoint: https://example1.execute-api.us-east-1.amazonaws.com
+    enabled: true
+    weight: 100
+
+  - id: aws-us-west-2
+    region: us-west-2
+    endpoint: https://example2.execute-api.us-west-2.amazonaws.com
+    enabled: true
+    weight: 100
+
+  - id: aws-ap-northeast-1
+    region: ap-northeast-1
+    endpoint: https://example3.execute-api.ap-northeast-1.amazonaws.com
+    enabled: true
+    weight: 100

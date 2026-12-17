@@ -1,0 +1,58 @@
+{
+  "name": "@spider-proxy/sdk",
+  "version": "1.0.0",
+  "description": "Spider Proxy Protocol V1 SDK for Node.js and Bun",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./adapters/fetch": {
+      "types": "./dist/adapters/fetch.d.ts",
+      "import": "./dist/adapters/fetch.js",
+      "default": "./dist/adapters/fetch.js"
+    },
+    "./adapters/undici": {
+      "types": "./dist/adapters/undici.d.ts",
+      "import": "./dist/adapters/undici.js",
+      "default": "./dist/adapters/undici.js"
+    },
+    "./adapters/bun": {
+      "types": "./dist/adapters/bun.d.ts",
+      "import": "./dist/adapters/bun.js",
+      "default": "./dist/adapters/bun.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "tsx tests/run.ts",
+    "test:bun": "bun tests/run.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "engines": {
+    "node": ">=22",
+    "bun": ">=1.1.0"
+  },
+  "dependencies": {
+    "undici": "^7.16.0",
+    "yaml": "^2.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "GPL-3.0-only"
+}

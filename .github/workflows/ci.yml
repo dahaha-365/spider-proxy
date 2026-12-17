@@ -1,0 +1,144 @@
+name: Spider Proxy CI
+
+on:
+  push:
+    branches: [main, develop, next]
+  pull_request:
+    branches: [main, develop, next]
+
+permissions:
+  contents: read
+
+jobs:
+  protocol:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.21.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm protocol:validate
+      - run: node scripts/validate-protocol.mjs
+      - run: node scripts/check-supported-versions.mjs
+
+  gateway:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.21.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @spider-proxy/gateway test
+      - run: pnpm --filter @spider-proxy/gateway build
+
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: uv sync --all-packages --all-extras --python ${{ matrix.python-version }}
+      - run: uv run --python ${{ matrix.python-version }} pytest packages/sdk-python/tests
+
+  javascript:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runtime: node
+            version: '22'
+          - runtime: node
+            version: '24'
+          - runtime: bun
+            version: 'latest'
+    steps:
+      - uses: actions/checkout@v4
+      - if: matrix.runtime == 'node'
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.version }}
+      - if: matrix.runtime == 'bun'
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ matrix.version }}
+      - uses: actions/setup-node@v4
+        if: matrix.runtime == 'bun'
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.21.0
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: |
+          if [ "${{ matrix.runtime }}" = "bun" ]; then
+            bun packages/sdk-js/tests/run.ts
+          else
+            pnpm --filter @spider-proxy/sdk build
+            pnpm --filter @spider-proxy/sdk test
+          fi
+
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --workspace --all-features
+
+  php:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['8.2', '8.3']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+          coverage: none
+      - run: composer install --working-dir=packages/sdk-php
+      - run: composer --working-dir=packages/sdk-php test
+
+  go:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        go-version: ['1.26.x', '1.27.x']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go-version }}
+      - run: |
+          test -z "$(gofmt -l packages/sdk-go tests/contract)"
+          cd packages/sdk-go
+          go vet ./...
+          go test ./...
+      - run: |
+          cd tests/contract
+          for c in hmac scheduler retry errors config response; do
+            go run "./$c"
+          done

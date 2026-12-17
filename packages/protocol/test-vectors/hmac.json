@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "vectors": [
+    {
+      "id": "hmac-basic-001",
+      "secret": "test-secret",
+      "method": "POST",
+      "path": "/v1/proxy",
+      "timestamp": "1700000000",
+      "nonce": "0123456789abcdef0123456789abcdef",
+      "body": "{\"url\":\"https://example.com\",\"method\":\"GET\",\"headers\":{},\"body\":null,\"options\":{\"timeoutMs\":20000}}",
+      "bodySha256": "2ecab1fc352dba8f05071b6e10a00dfd903348dafb4dc7d7fe1627dfda039213",
+      "canonical": "SP1\nPOST\n/v1/proxy\n1700000000\n0123456789abcdef0123456789abcdef\n2ecab1fc352dba8f05071b6e10a00dfd903348dafb4dc7d7fe1627dfda039213",
+      "signature": "psjycfK5razBshSQ-pqJDpJBpT9Lz9GjqZ_dYo7L_Zs"
+    },
+    {
+      "id": "hmac-empty-body-001",
+      "secret": "another-secret",
+      "method": "POST",
+      "path": "/v1/proxy",
+      "timestamp": "1712345678",
+      "nonce": "abcdef0123456789abcdef0123456789",
+      "body": "",
+      "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "canonical": "SP1\nPOST\n/v1/proxy\n1712345678\nabcdef0123456789abcdef0123456789\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "signature": "IRm1rWXuhDtjlZO2t217Mfq-pLZOCaQ0TdFARGSEMbs"
+    },
+    {
+      "id": "hmac-unicode-001",
+      "secret": "s3cr3t-unicode-密钥",
+      "method": "POST",
+      "path": "/v1/proxy",
+      "timestamp": "1712345679",
+      "nonce": "0123456789abcdef0123456789abcdef0123456789abcdef",
+      "body": "{\"url\":\"https://example.com/搜索?q=测试&x=1\",\"method\":\"POST\",\"headers\":{\"content-type\":\"application/json; charset=utf-8\"},\"body\":{\"encoding\":\"base64\",\"data\":\"eyJrZXkiOiLkuK3mlocifQ==\"},\"options\":{\"timeoutMs\":24000,\"followRedirects\":true,\"maxRedirects\":5,\"maxResponseBytes\":4194304}}",
+      "bodySha256": "97e6982ab79aa0e39ba39c1550bda6aa285486075bf98de459f10d73f0a50559",
+      "canonical": "SP1\nPOST\n/v1/proxy\n1712345679\n0123456789abcdef0123456789abcdef0123456789abcdef\n97e6982ab79aa0e39ba39c1550bda6aa285486075bf98de459f10d73f0a50559",
+      "signature": "CuqLZxtLc_tyyp5Ut44jRZ0ATcTfzV3x3r1YXSf9tKA"
+    },
+    {
+      "id": "hmac-binaryish-001",
+      "secret": "secret-with-|-and-=",
+      "method": "POST",
+      "path": "/v1/proxy",
+      "timestamp": "1700000000",
+      "nonce": "ZZZZzzzz____0000111122223333abcd",
+      "body": "{\"url\":\"https://example.com/a\\u0000b\",\"method\":\"DELETE\",\"headers\":{\"cookie\":\"a=1; b=2\"},\"body\":{\"encoding\":\"base64\",\"data\":\"AAEC/w==\"},\"options\":{\"timeoutMs\":1000,\"followRedirects\":false,\"maxRedirects\":0,\"maxResponseBytes\":1}}",
+      "bodySha256": "bde154da20ff98adab03507f111272f956a7bbac9080162faefbadd6e91526be",
+      "canonical": "SP1\nPOST\n/v1/proxy\n1700000000\nZZZZzzzz____0000111122223333abcd\nbde154da20ff98adab03507f111272f956a7bbac9080162faefbadd6e91526be",
+      "signature": "WnwPJQdek6jiRKE0IebzvLlVDZhsa6IpzW_IVLPfjUA"
+    }
+  ]
+}
